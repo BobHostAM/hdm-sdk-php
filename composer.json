@@ -4,7 +4,7 @@
     "type": "library",
     "license": "MIT",
     "homepage": "https://finances.am/docs/api",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "require": { "php": ">=7.4", "ext-json": "*", "ext-mbstring": "*" },
     "suggest": { "ext-curl": "Recommended HTTP transport (PHP streams are used without it)" },
     "autoload": { "psr-4": { "BobFinances\\Hdm\\Sdk\\": "src/", "BobFinances\\Hdm\\Core\\": "core/" } }
