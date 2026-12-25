@@ -15,7 +15,7 @@ use BobFinances\Hdm\Core\Receipt\PayloadMismatch;
  */
 final class HdmClient
 {
-    const VERSION = '1.0.0';
+    const VERSION = '1.0.1';
     const BASE_URL = 'https://finances.am/api/hdm/v1';
     /** In-process retries never wait longer than this many seconds at once. */
     const MAX_WAIT = 60;

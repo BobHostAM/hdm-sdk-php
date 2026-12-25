@@ -134,8 +134,8 @@ final class OrderInput
     private static function adg(array $a, string $field): ?string
     {
         $v = self::optional($a, 'adg_code', 100);
-        if ($v !== null && !preg_match('/^\d{4}$/D', $v)) {
-            throw self::bad($field . ' must be 4 digits');
+        if ($v !== null && !preg_match('/^(\d{4}|\d{2}\.\d{2})$/D', $v)) {
+            throw self::bad($field . ' must be 4 digits (goods) or a service code with a dot (63.11)');
         }
         return $v;
     }
