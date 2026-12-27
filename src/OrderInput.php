@@ -6,7 +6,7 @@ namespace BobFinances\Hdm\Sdk;
 final class OrderInput
 {
     const FIELDS = ['external_id', 'currency', 'paid_at', 'lines', 'discount', 'total', 'payment', 'email', 'tin'];
-    const LINE_FIELDS = ['key', 'name', 'quantity', 'total', 'unit_price', 'sku', 'adg_code'];
+    const LINE_FIELDS = ['key', 'name', 'quantity', 'total', 'unit_price', 'discount', 'sku', 'adg_code'];
     const DEFAULTS = ['adg_code', 'good_code', 'unit', 'dep'];
     const PAID_AT = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/D';
 
@@ -126,6 +126,7 @@ final class OrderInput
             'name' => self::trim($name),
             'qty_milli' => $qty,
             'total_cents' => $total,
+            'discount_cents' => isset($l['discount']) ? Amount::money($l['discount'], $at . '.discount') : 0,
             'sku' => self::optional($l, 'sku', 1000),
             'adg_code' => self::adg($l, $at . '.adg_code'),
         ];

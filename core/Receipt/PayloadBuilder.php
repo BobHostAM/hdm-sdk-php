@@ -14,6 +14,8 @@ final class PayloadBuilder
     const MAX_ITEMS = 100;
     /** API limit for good_code. */
     const GOOD_CODE_MAX = 50;
+    /** API limit for discount, in cents. */
+    const DISCOUNT_MAX = 999999999999;
 
     /**
      * Builds the API ReceiptRequest body and the map from order line keys to API line positions.
@@ -23,6 +25,8 @@ final class PayloadBuilder
      *   order_total_cents (int), payment_kind ('card'|'cash'),
      *   payment_cash_cents (optional int): a split payment. When present (not null), cash = this amount and
      *   card = receipt total - cash (payment_kind is then ignored); it must be within 0..receipt total.
+     * A line may have discount_cents: a discount already taken off its total_cents. It is only stated on the receipt line
+     *   (items[].discount), together with the line's share of negative_fees_cents; amounts never depend on it.
      * $defaults: adg_code, good_code, unit, dep (null or '' = not set).
      *
      * line_map: [key => [[index, order_qty_milli, api_qty_milli], ...]] where index is the 1-based position in the
@@ -36,6 +40,7 @@ final class PayloadBuilder
     public static function build(array $order, array $defaults): array
     {
         $lines = array_values($order['lines']);
+        $before = $lines;
         $discount = abs((int)$order['negative_fees_cents']);
         try {
             $lines = DiscountDistributor::apply($lines, $discount);
@@ -46,7 +51,9 @@ final class PayloadBuilder
         $items = [];
         $lineMap = [];
         $sum = 0;
-        foreach ($lines as $line) {
+        foreach ($lines as $n => $line) {
+            $off = max(0, (int)(isset($line['discount_cents']) ? $line['discount_cents'] : 0))
+                + (int)$before[$n]['total_cents'] - (int)$line['total_cents'];
             $lineMap[(string)$line['key']] = [];
             foreach (LineSplitter::split($line) as $part) {
                 $amount = intdiv($part['quantity'] * $part['price'], 1000);
@@ -54,7 +61,9 @@ final class PayloadBuilder
                     continue;
                 }
                 $sum += $amount;
-                $items[] = self::item($part, $defaults);
+                // a line split in two states its discount once
+                $items[] = self::item($part, $defaults, $off);
+                $off = 0;
                 $lineMap[$part['key']][] = [count($items), $part['order_qty'], $part['quantity']];
             }
         }
@@ -101,13 +110,16 @@ final class PayloadBuilder
         return ['payload' => $payload, 'line_map' => $lineMap];
     }
 
-    private static function item(array $part, array $defaults): array
+    private static function item(array $part, array $defaults, int $discount): array
     {
         $item = [
             'name' => $part['name'],
             'quantity' => Money::formatQty($part['quantity']),
             'price' => Money::format($part['price']),
         ];
+        if ($discount > 0 && $discount <= self::DISCOUNT_MAX) {
+            $item['discount'] = Money::format($discount);
+        }
         $unit = self::val($defaults, 'unit');
         if ($unit !== null) {
             $item['unit'] = $unit;

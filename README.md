@@ -81,7 +81,8 @@ workers still give one receipt.
 ## Money
 
 Amounts are decimal strings (`"1500.00"`); if you keep integer cents, use `Amount::cents(150000)`. Floats are refused on purpose. A line takes
-`total` (what the buyer pays for the line after its own discount) or the unit price. `discount` is a discount on the whole
+`total` (what the buyer pays for the line after its own discount) or the unit price. The line's own `discount` (optional) is
+only shown on the receipt, as the law asks from 1 January 2027. The order's `discount` is a discount on the whole
 order; the SDK spreads it over the lines. Delivery is a line too. If the lines do not add up to `total` (more than 0.05
 apart), you get `InputException` (`reason` is `total_mismatch`) and nothing is sent.
 
